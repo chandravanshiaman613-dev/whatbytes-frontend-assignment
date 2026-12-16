@@ -16,8 +16,14 @@ function StoreContent() {
   const searchParams = useSearchParams();
   const { addToCart } = useCart();
 
-  const initialCategory = searchParams.get("category") || "All";
-  const initialPrice = Number(searchParams.get("price")) || 1000;
+  const initialCategory = CATEGORIES.includes(searchParams.get("category"))
+    ? searchParams.get("category")
+    : "All";
+  const rawPrice = searchParams.get("price");
+  const parsedPrice = Number(rawPrice);
+  const initialPrice = rawPrice !== null && Number.isFinite(parsedPrice)
+    ? Math.max(0, Math.min(1000, parsedPrice))
+    : 1000;
 
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [sliderPrice, setSliderPrice] = useState(initialPrice);
@@ -29,12 +35,11 @@ function StoreContent() {
     const catParam = searchParams.get("category");
     const priceParam = searchParams.get("price");
 
-    if (catParam && CATEGORIES.includes(catParam)) {
-      setSelectedCategory(catParam);
-    }
-    if (priceParam && !Number.isNaN(Number(priceParam))) {
-      setSliderPrice(Number(priceParam));
-    }
+    setSelectedCategory(CATEGORIES.includes(catParam) ? catParam : "All");
+    const parsed = Number(priceParam);
+    if (priceParam !== null && Number.isFinite(parsed)) {
+      setSliderPrice(Math.max(0, Math.min(1000, parsed)));
+    } else if (priceParam === null) setSliderPrice(1000);
   }, [searchParams]);
 
   const updateUrl = (category, price) => {
@@ -42,9 +47,7 @@ function StoreContent() {
     if (category && category !== "All") {
       params.set("category", category);
     }
-    if (price < 1000) {
-      params.set("price", `0-${price}`);
-    }
+    if (price < 1000) params.set("price", String(price));
     const queryString = params.toString();
     router.replace(queryString ? `/?${queryString}` : "/", { scroll: false });
   };
@@ -61,7 +64,7 @@ function StoreContent() {
   };
 
   const filteredProducts = useMemo(() => {
-    const activeLimit = Math.min(sliderPrice, customMaxPrice || 5000);
+    const activeLimit = Math.min(sliderPrice, customMaxPrice);
 
     return products.filter((item) => {
       const matchesCategory =
@@ -70,9 +73,11 @@ function StoreContent() {
 
       const matchesPrice = item.price <= activeLimit;
 
+      const query = searchQuery.trim().toLowerCase();
       const matchesSearch =
-        item.title.toLowerCase().includes(searchQuery.toLowerCase().trim()) ||
-        item.category.toLowerCase().includes(searchQuery.toLowerCase().trim());
+        item.title.toLowerCase().includes(query) ||
+        item.category.toLowerCase().includes(query) ||
+        item.description.toLowerCase().includes(query);
 
       return matchesCategory && matchesPrice && matchesSearch;
     });
@@ -169,7 +174,10 @@ function StoreContent() {
                   min={0}
                   max={10000}
                   value={customMaxPrice}
-                  onChange={(e) => setCustomMaxPrice(Number(e.target.value) || 0)}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setCustomMaxPrice(value === "" ? 0 : Math.max(0, Number(value)));
+                  }}
                   className="w-full border border-slate-300 rounded-md px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:border-[#0759a5]"
                 />
               </div>
@@ -202,7 +210,7 @@ function StoreContent() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredProducts.map((product) => {
                   if (product.featured) {
                     return (

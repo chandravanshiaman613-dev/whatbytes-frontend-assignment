@@ -34,11 +34,12 @@ export default function Header({ searchQuery = "", onSearchChange }) {
           >
             <ShoppingCart className="w-4 h-4" />
             <span>Cart</span>
-            {totalItems > 0 && (
-              <span className="bg-red-500 text-white text-xs font-semibold px-1.5 py-0.5 rounded-full">
-                {totalItems}
-              </span>
-            )}
+            <span
+              aria-label={`${totalItems} items in cart`}
+              className="bg-red-500 text-white text-xs font-semibold px-1.5 py-0.5 rounded-full"
+            >
+              {totalItems}
+            </span>
           </Link>
 
           <button

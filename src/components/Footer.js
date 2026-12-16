@@ -19,7 +19,6 @@ export default function Footer() {
                 </Link>
               </li>
             </ul>
-            <p className="text-xs text-blue-300 mt-6">© 2026 Whatbytes</p>
           </div>
 
           <div>
@@ -65,6 +64,9 @@ export default function Footer() {
             </div>
           </div>
         </div>
+        <p className="text-xs text-blue-300 mt-8 text-center">
+          Copyright Whatbytes
+        </p>
       </div>
     </footer>
   );

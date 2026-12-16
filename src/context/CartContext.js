@@ -9,30 +9,47 @@ export function CartProvider({ children }) {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    const storedCart = localStorage.getItem("cart_items");
-    if (storedCart) {
-      setCart(JSON.parse(storedCart));
+    try {
+      const storedCart = localStorage.getItem("cart_items");
+      const parsedCart = storedCart ? JSON.parse(storedCart) : [];
+      if (Array.isArray(parsedCart)) {
+        setCart(parsedCart.filter((item) =>
+          item && typeof item.id === "string" && Number.isFinite(item.price) &&
+          Number.isInteger(item.quantity) && item.quantity > 0
+        ));
+      }
+    } catch {
+      try {
+        localStorage.removeItem("cart_items");
+      } catch {
+        // Storage can be disabled by the browser.
+      }
     }
     setHydrated(true);
   }, []);
 
   useEffect(() => {
     if (hydrated) {
-      localStorage.setItem("cart_items", JSON.stringify(cart));
+      try {
+        localStorage.setItem("cart_items", JSON.stringify(cart));
+      } catch {
+        // Keep the in-memory cart usable when storage is unavailable or full.
+      }
     }
   }, [cart, hydrated]);
 
   const addToCart = (product, qty = 1) => {
+    const quantity = Math.max(1, Math.floor(Number(qty) || 1));
     setCart((prev) => {
       const found = prev.find((item) => item.id === product.id);
       if (found) {
         return prev.map((item) =>
           item.id === product.id
-            ? { ...item, quantity: item.quantity + qty }
+            ? { ...item, quantity: item.quantity + quantity }
             : item
         );
       }
-      return [...prev, { ...product, quantity: qty }];
+      return [...prev, { ...product, quantity }];
     });
   };
 
