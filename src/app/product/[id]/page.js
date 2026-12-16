@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Minus, Plus, Star } from "lucide-react";
@@ -9,7 +9,7 @@ import Footer from "@/components/Footer";
 import { products } from "@/data/products";
 import { useCart } from "@/context/CartContext";
 
-export default function ProductDetailPage() {
+function ProductDetailContent() {
   const params = useParams();
   const { addToCart } = useCart();
 
@@ -171,5 +171,13 @@ export default function ProductDetailPage() {
 
       <Footer />
     </div>
+  );
+}
+
+export default function ProductDetailPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-center">Loading product...</div>}>
+      <ProductDetailContent />
+    </Suspense>
   );
 }
