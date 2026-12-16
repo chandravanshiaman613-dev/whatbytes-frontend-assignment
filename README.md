@@ -4,6 +4,7 @@ A responsive e-commerce product listing and shopping cart web application built 
 
 ## Live Demo
 - **Live URL:** https://whatbytes-frontend-assignment-sepia.vercel.app
+- **Public GitHub Repository:** https://github.com/chandravanshiaman613-dev/whatbytes-frontend-assignment
 
 ## Features Implemented
 - **Product Listing (`/`):** Responsive product grid with featured product card layout, category filters, price range slider & custom price input, and real-time search.
